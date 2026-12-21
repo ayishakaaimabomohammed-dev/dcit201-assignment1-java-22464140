@@ -81,6 +81,78 @@ Kofi's transactions: 2
 
 ## Question 2: Inheritance
 
+### How to run
+
+```
+cd q2-inheritance
+javac *.java
+java VehicleTest
+```
+
+### Output
+
+```
+Details and fare for a 20.0 km trip
+
+Reg: GR-1234-24 | Capacity: 15 | Route: Circle - Madina
+Fare: GHS 19.00
+
+Reg: GT-5678-24 | Capacity: 4 | A/C: Yes
+Fare: GHS 48.00
+
+Reg: GW-4321-24 | Capacity: 50 | Company: Golden Coach
+Fare: GHS 70.00
+
+Reg: GW-8765-24 | Capacity: 30 | Company: Golden Coach | Wi-Fi: Yes
+Fare: GHS 105.00
+```
+
+### Class hierarchy
+
+```
+Vehicle
+ |-- Trotro
+ |-- Taxi
+ |-- IntercityBus
+      |-- VipBus
+```
+
+`Trotro`, `Taxi` and `IntercityBus` all extend `Vehicle`. `VipBus` extends `IntercityBus`, so a `VipBus` is an `IntercityBus` and also a `Vehicle`.
+
+### Trying to override getRegistrationNumber() in Taxi
+
+I added this method to `Taxi`:
+
+```java
+@Override
+public String getRegistrationNumber() {
+    return "TAXI-" + super.getRegistrationNumber();
+}
+```
+
+The compiler gave this error:
+
+```
+Taxi.java:45: error: getRegistrationNumber() in Taxi does not override or implement a method from a supertype
+@Override
+^
+Taxi.java:47: error: cannot find symbol
+    return "TAXI-" + super.getRegistrationNumber();
+                          ^
+  symbol: method getRegistrationNumber()
+Taxi.java:5: error: compact source file does not have main method in the form of void main() or void main(String[] args)
+public class Taxi extends Vehicle {
+^
+VehicleTest.java:12: error: cannot find symbol
+        vehicles[1] = new Taxi("GT-5678-24", 10.0, true);
+                          ^
+  symbol:   class Taxi
+  location: class VehicleTest
+4 errors
+```
+
+**Explanation:** In `Vehicle`, the method is declared `public final String getRegistrationNumber()`. The word `final` on a method means no subclass is allowed to override it. The compiler therefore refuses to compile `Taxi`, and the message says "overridden method is final". This is useful because a registration number identifies a vehicle, so no subclass should be able to change how it is reported. After the experiment I removed the method again, so the submitted code compiles.
+
 
 
 ## Question 3: Polymorphism
