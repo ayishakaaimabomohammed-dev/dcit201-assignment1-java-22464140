@@ -70,6 +70,69 @@ public class MoMoWallet {
         return true;
     }
 
+    // Sends money from this wallet to another wallet.
+    // It uses this wallet's withdraw() and the receiver's deposit(), so all the
+    // withdraw rules (PIN, balance, daily limit) are checked automatically.
+    // Returns false if the receiver is null or is this same wallet.
+    public boolean transfer(MoMoWallet to, double amount, String pin) {
+        if (to == null) {
+            return false;
+        }
+        if (to == this) {
+            return false;
+        }
+        // If the withdraw fails, we stop here and nothing moves
+        if (!withdraw(amount, pin)) {
+            return false;
+        }
+        to.deposit(amount);
+        return true;
+    }
+
+    // Changes the PIN. Works only if the old PIN is correct and the new PIN is 4 digits.
+    public boolean changePin(String oldPin, String newPin) {
+        if (!isCorrectPin(oldPin)) {
+            return false;
+        }
+        if (!isValidPin(newPin)) {
+            return false;
+        }
+        this.pin = newPin;
+        return true;
+    }
+
+    // ----- Getters only (no setBalance and no getPin on purpose) -----
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public int getTransactionCount() {
+        return transactionCount;
+    }
+
+    // Hides the middle of the phone number, e.g. 0241234567 becomes 024****567
+    public String getMaskedPhone() {
+        String firstThree = phoneNumber.substring(0, 3);
+        String lastThree = phoneNumber.substring(7);
+        return firstThree + "****" + lastThree;
+    }
+
+    // Example: Ama Mensah (024****567): GHS 1200.00
+    @Override
+    public String toString() {
+        return ownerName + " (" + getMaskedPhone() + "): GHS "
+                + String.format("%.2f", balance);
+    }
+
     // Checks if the PIN typed in matches the wallet's real PIN.
     // enteredPin is what the person typed; this.pin is the real PIN stored in the wallet.
     private boolean isCorrectPin(String enteredPin) {
