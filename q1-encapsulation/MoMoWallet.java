@@ -34,6 +34,48 @@ public class MoMoWallet {
         this.transactionCount = 0;
     }
 
+    // Adds money to the wallet.
+    // Returns false (and changes nothing) if the amount is 0 or less.
+    public boolean deposit(double amount) {
+        if (amount <= 0) {
+            return false;
+        }
+        balance = balance + amount;
+        transactionCount++;
+        return true;
+    }
+
+    // Takes money out of the wallet.
+    // It fails (returns false and changes nothing) if:
+    //   - the PIN is wrong
+    //   - the amount is 0 or less
+    //   - the amount is more than the balance
+    //   - the withdrawal would take withdrawnToday above DAILY_LIMIT
+    public boolean withdraw(double amount, String pin) {
+        if (!isCorrectPin(pin)) {
+            return false;
+        }
+        if (amount <= 0) {
+            return false;
+        }
+        if (amount > balance) {
+            return false;
+        }
+        if (withdrawnToday + amount > DAILY_LIMIT) {
+            return false;
+        }
+        balance = balance - amount;
+        withdrawnToday = withdrawnToday + amount;
+        transactionCount++;
+        return true;
+    }
+
+    // Checks if the PIN typed in matches the wallet's real PIN.
+    // enteredPin is what the person typed; this.pin is the real PIN stored in the wallet.
+    private boolean isCorrectPin(String enteredPin) {
+        return this.pin.equals(enteredPin);
+    }
+
     // Checks that the phone number is 10 digits and starts with 0.
     // It is private because only this class needs it.
     // It is static because it does not use any field of the wallet.
