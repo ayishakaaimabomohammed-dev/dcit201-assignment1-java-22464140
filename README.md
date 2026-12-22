@@ -208,3 +208,55 @@ The type of the array is `Employee[]`, so the compiler only lets me call methods
 
 ## Question 4: Abstraction
 
+### How to run
+
+```
+cd q4-abstraction
+javac *.java
+java NotificationTest
+```
+
+### Output
+
+```
+--- Sending all notifications ---
+SENT [SMS] To: 0241234567 | Message: Lectures resume on Monday. | Cost: GHS 0.05
+SENT [Email] To: ama@st.ug.edu.gh | Message: Fees deadline is Friday. | Cost: GHS 0.00
+SENT [Push] To: tok_abcdefgh | Message: New timetable is out. | Cost: GHS 0.00
+SENT [SMS] To: 0271234567 | Message: Dear students, the Faculty of ... | Cost: GHS 0.10
+FAILED [SMS]: invalid recipient (12345)
+FAILED [Push]: invalid recipient (tok_123)
+
+Total cost of valid notifications: GHS 0.15
+
+--- Scheduling for 2026-12-25 08:00 ---
+SMS to 0241234567 scheduled for 2026-12-25 08:00
+Email to ama@st.ug.edu.gh scheduled for 2026-12-25 08:00
+SMS to 0271234567 scheduled for 2026-12-25 08:00
+```
+
+### Trying new Notification(...)
+
+I added this line to `main` in `NotificationTest`:
+
+```java
+Notification n = new Notification("0241234567", "Hello");
+```
+
+The compiler gave this error:
+
+```
+NotificationTest.java:15: error: Notification is abstract; cannot be instantiated
+        Notification n = new Notification("0241234567", "Hello");
+                         ^
+1 error
+```
+
+**Explanation:** `Notification` is declared with the word `abstract`, and an abstract class cannot be used to make objects directly. It has methods with no body (`getChannel()`, `isValidRecipient()` and `getCost()`), so a plain `Notification` object would not know how to do those things. Only a real kind of notification, such as `SmsNotification`, which fills in those methods, can be created. After the experiment I removed the line again, so the submitted code compiles.
+
+### Why Notification is an abstract class and Schedulable is an interface
+
+**Notification is an abstract class** because the notification types share real things: the `recipient` and `message` fields, the constructor, the getters, and the finished `send()` method that works the same way for every channel. An abstract class can hold all of that shared code and data, and still force each subclass to write the parts that differ (`getChannel()`, `isValidRecipient()` and `getCost()`). The classes are also closely related, because an SMS, an email and a push *is a* notification.
+
+**Schedulable is an interface** because being schedulable is only an *ability*, not a kind of thing. It has no data and no shared code, only the promise `schedule(String dateTime)`. A class can extend only one parent class, but it can implement as many interfaces as it needs. So `SmsNotification` and `EmailNotification` can extend `Notification` and also implement `Schedulable`, while `PushNotification` extends `Notification` and simply leaves `Schedulable` out. `NotificationService` can then use `instanceof Schedulable` to find the notifications that can be scheduled.
+
