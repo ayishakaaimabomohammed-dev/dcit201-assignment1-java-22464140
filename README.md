@@ -157,6 +157,53 @@ VehicleTest.java:12: error: cannot find symbol
 
 ## Question 3: Polymorphism
 
+### How to run
+
+```
+cd q3-polymorphism
+javac *.java
+java PayrollTest
+```
+
+### Output
+
+```
+--- All staff ---
+ID: E001 | Name: Ama Mensah | Role: Salaried | Pay: GHS 3500.00
+ID: E002 | Name: Kofi Boateng | Role: Hourly | Pay: GHS 3800.00
+ID: E003 | Name: Esi Owusu | Role: Commission | Pay: GHS 2500.00
+ID: E004 | Name: Abena Ofori | Role: Intern | Pay: GHS 1200.00
+
+--- Total payroll ---
+Total: GHS 11000.00
+
+--- Bonus for Ama Mensah ---
+Default bonus (10%): GHS 350.00
+Bonus of 15%: GHS 525.00
+
+--- Descriptions ---
+Ama Mensah is on a fixed amount
+Kofi Boateng worked 180.0 hours
+Esi Owusu sold GHS 20000.00
+Abena Ofori is on a fixed amount
+```
+
+### Compile-time and run-time polymorphism
+
+**Compile-time polymorphism (method overloading):** The two `calculateBonus` methods in `Payroll` have the same name but different parameters: `calculateBonus(Employee e)` and `calculateBonus(Employee e, double percent)`. The compiler decides which one to use while the program is being compiled, by looking at the number of arguments in the call.
+
+**Run-time polymorphism (method overriding):** The subclasses override methods from `Employee`. `HourlyEmployee` and `CommissionEmployee` override `calculatePay()`, and all three subclasses override `getRole()`. When one of these methods is called on an `Employee` variable, Java decides *while the program is running* which version to use, based on the real object. This happens in these places:
+
+- the `staff[i].calculatePay()` call inside `Payroll.totalPayroll`
+- the `getRole()` and `calculatePay()` calls inside `Employee.toString()`
+- the loop in `PayrollTest` that prints each employee
+
+`describe()` uses `instanceof` to check types. That is a different technique from polymorphism. It is needed there because `Employee` does not have `getHoursWorked()` or `getSalesTotal()`.
+
+### Why each employee prints the correct role
+
+The type of the array is `Employee[]`, so the compiler only lets me call methods that exist in `Employee`, such as `getRole()` and `calculatePay()`. But each slot in the array holds an object that was created with `new HourlyEmployee(...)`, `new CommissionEmployee(...)` and so on, and every object remembers which class it really belongs to. When `toString()` calls `getRole()`, Java looks at the real object and runs that class's own version of `getRole()`. That is why the intern prints "Intern" and the hourly worker prints "Hourly", even though the array type is `Employee[]`. It works for `toString()` because it calls the methods `getRole()` and `calculatePay()` instead of reading the fields. Methods can be overridden but fields cannot.
+
 
 
 ## Question 4: Abstraction
