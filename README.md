@@ -12,7 +12,9 @@ This repository has four questions, one for each principle of object-oriented pr
 | 2 | Inheritance (Transport Fares) | q2-inheritance |
 | 3 | Polymorphism (Staff Payroll) | q3-polymorphism |
 | 4 | Abstraction (Student Notification Service) | q4-abstraction |
+## What you need
 
+Java 16 or newer (JDK 17 or 21 is recommended). Each question is in its own folder and is compiled and run separately, as shown in its section below.
 ## Question 1: Encapsulation
 
 ### How to run
