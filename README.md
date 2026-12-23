@@ -1,7 +1,9 @@
-# DCIT 201 Task 1: Object-Oriented Programming Principles in Java
+# DCIT 201-ASSIGNMENT-JAVA: Object-Oriented Programming Principles in Java
 
 **Name:** Mohammed Ayisha Kaa-Imabo
+
 **Student ID:** 22464140
+
 **Repository link:** https://github.com/ayishakaaimabomohammed-dev/dcit201-assignment1-java-22464140.git
 
 This repository has four questions, one for each principle of object-oriented programming.
